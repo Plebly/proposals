@@ -1,9 +1,9 @@
 # Plebly — system as implemented
 
 **Status:** living description of the running system (not a wishlist).  
-**Date:** 2026-07-27  
+**Date:** 2026-11-29  
 **Network (deployed):** Bitcoin **signet**  
-**Escrow mode (live):** `single-key-test` (`/health.escrow_mode`)  
+**Funding route (live):** `direct-builder`. `MULTISIG_ESCROW_ENABLED` is false in `workers/src/lib/platform-config.ts`. New listings pay the builder. A listing stamped `multisig`, or an escrow address with no stamp, keeps the bond, the pot, the keyholder signature, and the claim clock. `/health.escrow_mode` still reports the Worker descriptor setup for that escrow route.  
 **API:** https://api.plebly.fund (Workers `main` @ `a50b4c8`)  
 **Site:** https://plebly.fund (SPA `main` @ `e9c6168`)  
 **Proposals `main` tip:** Sparrow signet escrows ([PR #6](https://github.com/Plebly/proposals/pull/6)); soft-launch protocol pack landed ([PR #7](https://github.com/Plebly/proposals/pull/7))
@@ -14,23 +14,18 @@ Related docs: [`bounty-psbt.md`](bounty-psbt.md) (bounty money path as of 2026-0
 
 ## 1. Purpose and trust model
 
-Plebly is a **public funding surface for Bitcoin work**: listings live in the Worker catalog, sats sit at **on-chain escrow addresses**, builders claim exclusivity with a bond, and reviewers / keyholders execute outcomes under published rules.
+Plebly is a **public funding surface for Bitcoin work**. Listings live in the Worker catalog. New listings pay the builder at the address on the listing. The listing fee is 10,000 sats. A listing on the escrow route keeps a bond, a pot, a keyholder signature, and a claim clock. Reviewers decide whether the work meets the listing.
 
 **What the platform does**
 
 - Host the site and Workers API (auth, claims, fees, Lightning, ballots, listing catalog).
 - Persist listed projects in Worker KV (`putProposalDoc` / catalog). GitHub is a fallback read path, not the live listing record.
 - Publish fees and keyholder rules in `Plebly/proposals` (`PARAMETERS.md`, `KEYHOLDERS.md`).
-- Verify fees/bonds and escrow balances via public mempool APIs.
+- Verify the listing fee, and on an escrow listing the bond and the pot, via public mempool APIs.
 - Index contributions and enforce claim-abuse / funding-window rules in KV + cron.
+- The server holds no keys. On an escrow listing the Worker builds an unsigned PSBT and keyholders sign it.
 
-**What the platform does not do**
-
-- Hold production multisig keys or auto-spend escrow (Workers never sign releases). The Worker may construct **unsigned** PSBTs for keyholder review.
-- Guarantee listings cannot be taken down. The site chooses what to list; GitHub can take down the rules repo.
-- Confiscate unclaimed refunds or take a fee on refunds. Bounty structured-funding refunds use a single descriptor pool address (Q17 replaced for bounty). Direct stays per-donor.
-
-**Residual trust (v1):** 3-of-5 keyholders can stall after reviewer approval. Bounty structured branches include an `nLockTime` pool-refund path; the monthly / direct path has no on-chain forced spend. Stall clock starts at `disburse_ready` (monthly) or `branch_ready` (bounty). Publicity uses seat numbers. Ops runbook + site stall banner (`/escrow/stall`). Documented in PARAMETERS (Q21) and `docs/dispute-resolution.md`.
+**Residual trust (escrow route):** 3-of-5 keyholders can stall after reviewer approval. Bounty structured branches include an `nLockTime` pool-refund path. The stall clock starts at `disburse_ready` (monthly) or `branch_ready` (bounty). Publicity uses seat numbers. Ops runbook and the site stall banner (`/escrow/stall`) are in PARAMETERS (Q21) and `docs/dispute-resolution.md`. A listing that pays the builder pays that address. Keyholders sign the escrow route.
 
 ---
 
@@ -212,14 +207,18 @@ Worker frontmatter parse/serialize supports nested YAML (`lib/yaml-fm.ts`) so li
 
 Schema: `proposals/schema/proposal.schema.json`. Template defaults empty arrays.
 
-### Escrow allocate (hook)
+### Allocate (hook)
 
-`POST /escrow/allocate` `{ proposal_id, status: listed|declined_fundable, patch_proposal? }`:
+`POST /escrow/allocate` `{ proposal_id, status: listed|declined_fundable, patch_proposal? }`.
+
+While `MULTISIG_ESCROW_ENABLED` is false, allocate stamps `funding_route: direct-builder` and returns the pay-to address. Donors pay the builder. The response `escrow_mode` is `direct-builder`. It does not hand out an address from `ESCROW_ADDRESS_MAP`.
+
+When the switch is on, allocate follows the Worker escrow env:
 
 | Mode | Behavior |
 |------|----------|
 | **`single-key-test`** | Returns shared `TEST_ESCROW_ADDRESS`, index `0`, writes funding-window fields; response always includes `escrow_mode: "single-key-test"` (and legacy `mode`) |
-| **`multisig`** | Peeks `escrow:next_index`, looks up that index in `ESCROW_ADDRESS_MAP`; **no fallback address**. Missing index → **501** `pending_address_map` without burning the index. Success advances index and returns `escrow_mode: "multisig"` |
+| **`multisig`** | Peeks `escrow:next_index`, looks up that index in `ESCROW_ADDRESS_MAP`. A missing index returns **501** `pending_address_map` and does not burn the index. Success advances the index and returns `escrow_mode: "multisig"` |
 | **misconfigured** | 503 before allocate runs |
 
 Does not derive addresses in-Worker from the descriptor — Sparrow-precomputed `ESCROW_ADDRESS_MAP` is the writer companion to KV index. Map exhaustion: `escrow_map_remaining === 0` / `escrow_map_exhausted: true` on `/health`.
@@ -236,11 +235,10 @@ Does not derive addresses in-Worker from the descriptor — Sparrow-precomputed 
 
 ### On-chain
 
-- Escrow address in proposal frontmatter.
-- An escrow listing shows the **confirmed** address balance (mempool). A direct listing shows the recorded gift sum.
-- Claim floor: **100,000 sats** confirmed.
-- Funding bar: green to floor; overfund styling beyond floor.
-- Optional `target_sats` is display-only for claim eligibility.
+- A listing that pays the builder shows the pay-to address. The recorded balance is gifts to that listing.
+- An escrow listing shows its escrow address. Applications open at the claim floor: **10,000 sats** on signet, **100,000 sats** on mainnet.
+- The site reads confirmed balance from mempool.
+- Optional `target_sats` is the published goal. On an escrow listing the claim floor is the minimum that opens applications.
 
 ### Lightning
 

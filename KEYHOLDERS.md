@@ -1,6 +1,10 @@
+# Keyholders
+
+New listings pay the builder at the address on the listing. Keyholders sign the escrow route: a listing stamped multisig, or a listing that already has an escrow address. The signet rehearsal and the mainnet ceremony below are that route.
+
 # Testing on Signet (single-key)
 
-Production uses 3-of-5 multisig (see below). **For development, use one signet wallet you control.**
+The escrow rehearsal can use one signet wallet you control. The production escrow target is 3-of-5 (see below).
 
 ## Signet test setup
 
@@ -14,15 +18,11 @@ Production uses 3-of-5 multisig (see below). **For development, use one signet w
 
 All test proposals share `TEST_ESCROW_ADDRESS` on signet. You can send and receive without coordinating keyholders.
 
-## What this is not
+## What the single-key rehearsal covers
 
-- Not non-custodial production escrow
-- Not a rehearsal of multisig release
-- Do not use for real mainnet bounties
+The single address is a signet receive you control. It rehearses sending and receiving. The multisig release rehearsal is the 2-of-3 block below.
 
-A listing on the `direct-builder` route is not a keyholder spend. Donors pay the named address. Keyholders do not sign that payment, and it cannot be refunded or redirected from here.
-
-Switch to the production block below before launch.
+A listing that pays the builder pays the address on the listing. Keyholders sign the escrow route.
 
 ---
 
