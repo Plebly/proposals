@@ -4,7 +4,7 @@ Fixed at first public submission. Changes require a public process and thirty-da
 
 Community parameter votes are not live. Any future ballot system is volume-gated and cannot change these parameters until its rules and activation process are published.
 
-New listings pay the builder. The fees below apply only to a listing that already has an escrow. A direct payment is final, is not held, and does not take the platform, BDI, keyholder, or reviewer-reserve fee.
+New listings pay the builder at the address on the listing. The listing fee stays. A listing stamped multisig, or a listing that already has an escrow address, keeps the bond, the pot, the keyholder signature, and the claim clock. The fees and floors below apply on that escrow route.
 
 **Canonical machine source:** [`parameters.json`](./parameters.json). After editing it, run `npm run parameters:sync` to refresh this file and generated TypeScript in `workers` / `plebly.fund`.
 
@@ -78,12 +78,14 @@ See `plebly.fund/docs/claim-abuse-mitigations.md` (risk register). Changes requi
 
 ### Bond rules
 
-- Bond is paid to the **submission fee / ops fee address**, not the project escrow (does not count toward claim floor).
-- Paid at **apply** (bond verified sync). Winner’s bond locks for the delivery lifecycle.
-- **Refunded** (keyholder batch) when status reaches `completed`, or for non-awarded applicants (rejected / withdrawn / auto-lost).
-- **Forfeited** on claim-window expiry, abandoned release after checkpoint miss, or clear bond fraud.
-- Reused bond txids are rejected.
-- Application window for `proposer_select` starts when the project becomes **claimable** (floor met), not at propose time.
+These rules are the escrow route: a multisig stamp, or an escrow address with no stamp.
+
+- The bond is 10,000 sats to the **submission fee / ops fee address**. It sits outside the project pot, so it stays off the claim floor.
+- Paid at **apply** (bond verified sync). The awarded builder’s bond stays locked for the delivery lifecycle.
+- Keyholders return it when status reaches `completed`, and for applicants who are rejected, withdrawn, or auto-lost.
+- The bond is forfeited on claim-window expiry, an abandoned release after a missed checkpoint, or bond fraud.
+- A bond txid can be used once.
+- The application window for `proposer_select` starts when the listing becomes **claimable** (the claim floor is met).
 
 ### Suspension (last resort, public)
 
@@ -103,16 +105,16 @@ Publish mainnet fee address here, then set Worker `SUBMISSION_FEE_ADDRESS` + Git
 
 ## Network
 
-| Mode | Chain | Escrow |
-|------|-------|--------|
-| **Testing (now)** | Signet | 2-of-3 multisig rehearsal (`ESCROW_DESCRIPTOR` + `ESCROW_ADDRESS_MAP`); the shared `TEST_ESCROW_ADDRESS` is retired. Pre-cutover listings keep their single-key addresses — see `ESCROW_INDEX.md` and `docs/remaining-human-steps.md` |
-| **Launch** | Mainnet only | 2-of-3 allowed until five seats; target 3-of-5 — see `KEYHOLDERS.md` |
+| Mode | Chain | Funding |
+|------|-------|---------|
+| **Now** | Signet | New listings pay the builder. Escrow listings use the published 2-of-3 descriptor (`ESCROW_DESCRIPTOR` + `ESCROW_ADDRESS_MAP`). The shared `TEST_ESCROW_ADDRESS` is retired. Pre-cutover listings keep their single-key addresses — see `ESCROW_INDEX.md` and `docs/remaining-human-steps.md` |
+| **Escrow route** | The network that listing uses | 2-of-3 until five seats; target 3-of-5 — see `KEYHOLDERS.md` |
 
 Workers default: `BITCOIN_NETWORK=signet`, mempool `https://mempool.space/signet/api`. Numeric knobs (including per-network claim floor) live in `parameters.json`.
 
 ## Residual trust (Q21)
 
-v1 escrow has **no on-chain timelock** forcing keyholders to sign. Stall clock starts at `disburse_ready`. Public notices use seat numbers, not names. Ops follows `docs/keyholder-stall-runbook.md` (day 7 public log / day 14 incident + `/escrow/stall` banner). Replacement is a 30-day descriptor notice; the same package waits. Escrow mechanism upgrades require a public process with ≥30-day notice.
+On an escrow listing, keyholders sign. There is no on-chain timelock on that signature. The stall clock starts at `disburse_ready`. Public notices use seat numbers. Ops follows `docs/keyholder-stall-runbook.md` (day 7 public log, day 14 incident, and the `/escrow/stall` banner). Replacement is a 30-day descriptor notice, and the same package waits. Changing that mechanism takes a public process with at least 30 days’ notice.
 
 ## Reviewer arbitration (ratified, payout not live)
 

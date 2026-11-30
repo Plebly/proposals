@@ -164,7 +164,7 @@ From `proposals/parameters.json` (Worker generated copy):
 
 Miner fee estimate: `11 + nIn*150 + nOut*43` vB × 10 sat/vB.
 
-TOS version `tos-2026-09-13`: Worker does not hold signing keys and does not sign. Constructs unsigned PSBTs for keyholder review.
+TOS version `tos-2026-11-29`: Worker does not hold signing keys and does not sign. Constructs unsigned PSBTs for keyholder review.
 
 ---
 
