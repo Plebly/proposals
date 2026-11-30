@@ -4,7 +4,7 @@ Fixed at first public submission. Changes require a public process and thirty-da
 
 Community parameter votes are not live. Any future ballot system is volume-gated and cannot change these parameters until its rules and activation process are published.
 
-New listings pay the builder at the address on the listing. The listing fee stays. A listing stamped multisig, or a listing that already has an escrow address, keeps the bond, the pot, the keyholder signature, and the claim clock. The fees and floors below apply on that escrow route.
+New listings pay the builder at the address on the listing. The listing fee is off while `LISTING_FEE_ENABLED` is false in `workers/src/lib/platform-config.ts`. The 10,000 sat amount below is what that fee charges when the switch is on. A listing stamped multisig, or a listing that already has an escrow address, keeps the bond, the pot, the keyholder signature, and the claim clock. The fees and floors below apply on that escrow route.
 
 **Canonical machine source:** [`parameters.json`](./parameters.json). After editing it, run `npm run parameters:sync` to refresh this file and generated TypeScript in `workers` / `plebly.fund`.
 
