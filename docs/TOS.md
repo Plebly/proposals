@@ -3,7 +3,7 @@
 version: tos-2026-11-29  
 published_at: 2026-11-29T00:00:00.000Z
 
-These terms describe how the operator of [plebly.fund](https://plebly.fund) coordinates public Bitcoin funding. They are not legal advice. They do not create a company, charity, partnership, or custody relationship. Process and numeric parameters live in public git (`Plebly/proposals`).
+These terms describe how the operator of [plebly.fund](https://plebly.fund) coordinates public Bitcoin funding. They are not legal advice. They do not create a company, charity, partnership, or custody relationship. Process and numeric parameters are published on the site.
 
 ## 1. Coordinator, not custodian
 
@@ -21,7 +21,7 @@ Reviewer votes, dissent, keyholder signing, and keyholder election votes require
 
 ## 3. Review is final
 
-Donors funded a published process, not a veto. Reviewers decide whether a deliverable meets the proposal. On an escrow listing, keyholders sign the release the reviewers approved. A hosted model may triage a deliverable; it never releases funds.
+Donors funded a published process, not a veto. Reviewers decide whether a deliverable meets the proposal. On an escrow listing, keyholders sign the release the reviewers approved. A listed AI Reviewer, powered by BTCDecoded Intelligence, may analyze a deliverable against its spec. On `deliverable_confirm` and `second_review` that analysis may cast the decisive tally. It never releases funds.
 
 Standard `deliverable_confirm` votes are unpaid. The reviewer seat is earned by completing a bounty; that seat’s ordinary confirmations are unpaid duty. Dispute ballots (`second_review`, `listing_challenge`, `claim_extension`) are specified at 10,000 sats per yes/no vote from forfeited-bond accounting on an escrow listing. That payout is not enabled yet.
 
@@ -30,7 +30,7 @@ Standard `deliverable_confirm` votes are unpaid. The reviewer seat is earned by 
 - Listing fee: 10,000 sats, exact, to the published fee address, when the published parameters have the listing fee on. While it is off, a signed-in proposer submits a draft without that payment. A reviewer posts the listing.
 - A listing that pays the builder pays the address on the listing.
 - Escrow listings take a claim bond of 10,000 sats to the same fee address. Keyholders return it when the work is completed, and when an applicant is not awarded. The bond is forfeited when the claim window expires, a checkpoint is abandoned, a rebuttal expires, the claim is finally rejected, or the bond is fraudulent.
-- An escrow payout takes 3% platform and 2% keyholders of that month’s disbursed set, with a 500,000 sat cap per signing keyholder, plus 1% to Bitcoin District Initiative on bounty structured-funding completions. Donor refunds and bond returns on that route are 0%.
+- An escrow payout takes 3% platform and 2% keyholders of that month’s disbursed set, with a 500,000 sat cap per signing keyholder. Donor refunds and bond returns on that route are 0%.
 - Bounty refunds on an escrow listing go to one pool address, the next receive index on the published escrow descriptor. Campaigns on the escrow route stay on the monthly drip.
 
 ## 5. Stall and replacement
