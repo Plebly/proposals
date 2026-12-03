@@ -69,4 +69,4 @@ Only the issue author or a collaborator with `admin` / `maintain` / `write` may 
 
 ## Fee
 
-Unpaid drafts use `submission_fee_txid: REPLACE_WITH_TXID` and stay Completeness-red until paid. The Worker never skips the fee.
+While `LISTING_FEE_ENABLED` is off, a submit stores a draft and the worker skips the fee check. While the switch is on, an unpaid draft stays Completeness-red until the fee is paid.

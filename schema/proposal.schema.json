@@ -3,7 +3,28 @@
   "$id": "https://plebly.fund/schema/proposal.json",
   "title": "PleblyProposal",
   "type": "object",
-  "required": ["title", "status", "deliverable", "verification", "out_of_scope", "submission_fee_txid"],
+  "required": ["title", "status", "deliverable", "verification", "out_of_scope"],
+  "oneOf": [
+    {
+      "properties": { "status": { "const": "draft" } },
+      "required": ["status"]
+    },
+    {
+      "not": {
+        "properties": { "status": { "const": "draft" } },
+        "required": ["status"]
+      },
+      "required": ["submission_fee_txid"],
+      "properties": {
+        "submission_fee_txid": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-fA-F]{64}$"
+        }
+      }
+    }
+  ],
   "additionalProperties": true,
   "properties": {
     "id": { "type": ["string", "null"] },
@@ -32,7 +53,7 @@
     "status": {
       "type": "string",
       "enum": [
-        "pr_open", "unindexed", "listed", "declined", "declined_fundable",
+        "draft", "pr_open", "unindexed", "listed", "declined", "declined_fundable",
         "funding", "underfunded", "claimable", "claimed", "in_review",
         "rejected", "completed", "abandoned_vote", "refunding", "redirected"
       ]
@@ -118,12 +139,7 @@
     },
     "escrow_address": { "type": ["string", "null"] },
     "escrow_index": { "type": ["integer", "null"], "minimum": 0 },
-    "submission_fee_txid": {
-      "type": "string",
-      "minLength": 64,
-      "maxLength": 64,
-      "pattern": "^[0-9a-fA-F]{64}$"
-    },
+    "submission_fee_txid": { "type": ["string", "null"] },
     "cover_image": { "type": ["string", "null"] },
     "proposer": {
       "type": "object",
@@ -142,7 +158,7 @@
     },
     "claim_window_days": {
       "type": ["integer", "null"],
-      "enum": [3, 7, 14, null],
+      "enum": [3, 7, 14, 30, 90, null],
       "description": "Application window presets for proposer_select; clock starts when claimable (floor met)"
     },
     "claimer": {

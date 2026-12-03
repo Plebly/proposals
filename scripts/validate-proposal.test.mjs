@@ -124,6 +124,12 @@ test("schema errors are reported: bad status enum, missing submission_fee_txid, 
   assert.equal(r.code, 1);
   assert.match(r.out, /must have required property 'submission_fee_txid'/);
 
+  const draft = doc({ extra: "claim_window_days: 90\n" })
+    .replace("status: pr_open", "status: draft")
+    .replace(/^submission_fee_txid:.*$/m, "submission_fee_txid: null");
+  r = run(file(draft));
+  assert.equal(r.code, 0, r.out);
+
   r = run(file(doc().replace('title: "A valid enough title"', 'title: "ab"')));
   assert.equal(r.code, 1);
   assert.match(r.out, /\/title must NOT have fewer than 3 characters/);
