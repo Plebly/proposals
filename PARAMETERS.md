@@ -16,13 +16,12 @@ New listings pay the builder at the address on the listing. The listing fee is o
 |-----------|-------|
 | Submission fee | 10,000 sats (exact, non-refundable) |
 | Platform fee | 3% platform + 2% keyholders (5% of the monthly disbursed set; 500,000 sats cap per signing keyholder) |
-| BDI fee | 1% of disbursed set (Bitcoin District Initiative fiscal sponsorship) |
 | Reviewer reserve | 2% of frozen allocations (structured funding output) |
 | Endowment grant cap | one cycle, or the claim floor |
 | Milestone threshold | 1,000,000 sats |
 | Claim window | 90 days from claim acceptance |
 | Claim extension | One 30-day extension via reviewer supermajority |
-| Delivery window (direct proposals) | 90 days from escrow allocation |
+| Delivery window (direct proposals) | 90 days from when a direct listing is posted. On the escrow route the window starts at escrow allocation |
 | Proposal type default | `bounty` (missing field → bounty) |
 
 ### Claim floor by network

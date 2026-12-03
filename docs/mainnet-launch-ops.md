@@ -62,7 +62,6 @@ Until that table is ticked, CI is the only proof. Monthly `outcome: completed` s
    Half-set (one var only) **fails closed**. Both unset → stand-in on the primary map — acceptable for signet, not for a mainnet dispute path.
 6. Optional dedicated fee outputs on `clean` (else they fall back to ops):
    ```bash
-   npx wrangler secret put BDI_FEE_ADDRESS
    npx wrangler secret put KEYHOLDER_POOL_ADDRESS
    ```
 7. Smoke: with `BITCOIN_NETWORK=mainnet`, hook `POST /escrow/allocate` must not return `501 pending_keyholders` / `pending_address_map`.
@@ -108,7 +107,6 @@ npx wrangler secret put ESCROW_DESCRIPTOR
 npx wrangler secret put ESCROW_ADDRESS_MAP
 npx wrangler secret put REVIEWER_ESCROW_DESCRIPTOR   # same KH set, second script
 npx wrangler secret put REVIEWER_ESCROW_ADDRESS_MAP
-npx wrangler secret put BDI_FEE_ADDRESS              # optional; else ops
 npx wrangler secret put KEYHOLDER_POOL_ADDRESS       # optional; else ops
 npx wrangler secret put ANTHROPIC_API_KEY       # else AI triage → ambiguous
 npx wrangler secret put X_CLIENT_ID

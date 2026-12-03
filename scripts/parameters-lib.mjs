@@ -17,7 +17,6 @@ export const PARAMETERS_JSON_PATH = join(PROPOSALS_ROOT, "parameters.json");
  * @property {number} submission_fee_sats
  * @property {number} platform_fee_percent
  * @property {number} keyholder_fee_percent
- * @property {number} bdi_fee_percent
  * @property {number} reviewer_reserve_percent
  * @property {number} keyholder_cap_sats
  * @property {number} milestone_threshold_sats
@@ -98,11 +97,8 @@ export function resolveParameters(doc, network) {
   ) {
     throw new Error("shared.keyholder_fee_percent and keyholder_cap_sats are required");
   }
-  if (
-    typeof doc.shared.bdi_fee_percent !== "number" ||
-    typeof doc.shared.reviewer_reserve_percent !== "number"
-  ) {
-    throw new Error("shared.bdi_fee_percent and reviewer_reserve_percent are required");
+  if (typeof doc.shared.reviewer_reserve_percent !== "number") {
+    throw new Error("shared.reviewer_reserve_percent is required");
   }
   return {
     ...doc.shared,
@@ -129,7 +125,6 @@ export function emitWorkersParametersTs(doc) {
   submission_fee_sats: ${p.submission_fee_sats},
   platform_fee_percent: ${p.platform_fee_percent},
   keyholder_fee_percent: ${p.keyholder_fee_percent},
-  bdi_fee_percent: ${p.bdi_fee_percent},
   reviewer_reserve_percent: ${p.reviewer_reserve_percent},
   keyholder_cap_sats: ${p.keyholder_cap_sats},
   milestone_threshold_sats: ${p.milestone_threshold_sats},
@@ -176,7 +171,6 @@ export type NetworkParameters = {
   submission_fee_sats: number;
   platform_fee_percent: number;
   keyholder_fee_percent: number;
-  bdi_fee_percent: number;
   reviewer_reserve_percent: number;
   keyholder_cap_sats: number;
   milestone_threshold_sats: number;
@@ -242,7 +236,6 @@ export const CLAIM_FLOOR_SATS = ${p.claim_floor_sats};
 export const MILESTONE_THRESHOLD_SATS = ${p.milestone_threshold_sats};
 export const PLATFORM_FEE_PERCENT = ${p.platform_fee_percent};
 export const KEYHOLDER_FEE_PERCENT = ${p.keyholder_fee_percent};
-export const BDI_FEE_PERCENT = ${p.bdi_fee_percent};
 export const REVIEWER_RESERVE_PERCENT = ${p.reviewer_reserve_percent};
 export const KEYHOLDER_CAP_SATS = ${p.keyholder_cap_sats};
 export const CLAIM_BOND_SATS = ${p.claim_bond_sats};
@@ -289,13 +282,12 @@ export function renderParametersMarkdownTables(doc) {
 |-----------|-------|
 | Submission fee | ${formatSats(s.submission_fee_sats)} (exact, non-refundable) |
 | Platform fee | ${s.platform_fee_percent}% platform + ${s.keyholder_fee_percent}% keyholders (${s.platform_fee_percent + s.keyholder_fee_percent}% of the monthly disbursed set; ${formatSats(s.keyholder_cap_sats)} cap per signing keyholder) |
-| BDI fee | ${s.bdi_fee_percent}% of disbursed set (Bitcoin District Initiative fiscal sponsorship) |
 | Reviewer reserve | ${s.reviewer_reserve_percent}% of frozen allocations (structured funding output) |
 | Endowment grant cap | ${s.grant_cap_sats ? formatSats(s.grant_cap_sats) : "one cycle, or the claim floor"} |
 | Milestone threshold | ${formatSats(s.milestone_threshold_sats)} |
 | Claim window | ${s.claim_window_days} days from claim acceptance |
 | Claim extension | One ${s.claim_extension_days}-day extension via reviewer supermajority |
-| Delivery window (direct proposals) | ${s.delivery_window_days} days from escrow allocation |
+| Delivery window (direct proposals) | ${s.delivery_window_days} days from when a direct listing is posted. On the escrow route the window starts at escrow allocation |
 | Proposal type default | \`${s.proposal_type_default}\` (missing field → bounty) |
 
 ### Claim floor by network

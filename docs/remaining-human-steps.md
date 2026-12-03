@@ -238,7 +238,7 @@ Do not flip until Part A spend path, **A2b bounty PSBT rehearsal**, and B2 keyho
 3. Sparrow-derive receive addresses for indices you will allocate (`0`, `1`, …).
 4. Secrets: `ESCROW_DESCRIPTOR`, `ESCROW_ADDRESS_MAP` (`{"0":"bc1…",…}`).
 5. Same KH set, second script: `REVIEWER_ESCROW_DESCRIPTOR` + `REVIEWER_ESCROW_ADDRESS_MAP`. Half-set fails closed. Both unset = stand-in (signet-ok, not a real dispute path).
-6. Optional: `BDI_FEE_ADDRESS`, `KEYHOLDER_POOL_ADDRESS` (else ops).
+6. Optional: `KEYHOLDER_POOL_ADDRESS` (else ops).
 7. **Remove** `TEST_ESCROW_ADDRESS` / `TEST_SUBMISSION_FEE_ADDRESS` from Worker vars.
 8. Watch `/health` `escrow_map_remaining`; refresh the map before exhaustion.
 

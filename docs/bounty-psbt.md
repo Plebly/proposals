@@ -55,10 +55,10 @@ Mainnet flip: [`mainnet-launch-ops.md`](mainnet-launch-ops.md).
 | `refund` | After structure confirms | Ballot refund, or humans via select | Unspent work → donor **pool** script |
 | `timelock` | After structure confirms | Cron when `now >= nLockTime` and selected is not already a terminal pay/refund | Same pool idea after the delivery window |
 | `reserve_refund` | After structure confirms (if reserve ≥ miner fee + dust) | Automatically after every work output is `settled` | Reviewer reserve → pool |
-| `clean` | After award + on-chain payout | Challenge expire, or `completeClaimRelease` on a frozen template | Builder + 1% BDI + platform fee + 2% keyholder |
+| `clean` | After award + on-chain payout | Challenge expire, or `completeClaimRelease` on a frozen template | Builder + platform fee + 2% keyholder |
 | `disputed` | After award + on-chain payout | Challenge flag, as a hold | Not signed. An approve selects `clean`. A finished reject drops it. |
 
-Sub-dust fee/penalty lines fold into the builder. `BDI_FEE_ADDRESS` / `KEYHOLDER_POOL_ADDRESS` are optional; unset falls back to ops (`resolveFeeAddress`).
+Sub-dust fee/penalty lines fold into the builder. `KEYHOLDER_POOL_ADDRESS` is optional; unset falls back to ops (`resolveFeeAddress`).
 
 `selectBranch` accepts every kind. Clean/disputed may be **selected** during the challenge window before the PSBT bytes exist. Refund/timelock/reserve_refund **fail closed** if not yet constructed.
 
@@ -85,7 +85,7 @@ Donors ──► published escrow (primary descriptor / address map)
 - **Reviewer escrow** — `REVIEWER_ESCROW_DESCRIPTOR` + `REVIEWER_ESCROW_ADDRESS_MAP`. Second published descriptor, **same keyholder set**, not a hot wallet. Separate MoneyLocks counter (`reviewer_escrow_next_index`). Half-configured (one var set, the other missing) **fails closed**. Both unset → stand-in (next receive on the primary map, or `single-key-test` reuse).
 - **Worker** — constructs unsigned PSBTs, stores hashes, combines partials, verifies settle txids. **Does not hold production spend keys. Does not sign. Does not broadcast bounty PSBTs.**
 - **Keyholders** — sign the **selected** branch only, after the SPA hash gate matches. Broadcast in Sparrow.
-- **BDI / keyholder fee addresses** — optional dedicated outputs on `clean`. Otherwise ops.
+- **Keyholder fee address** — optional dedicated output on `clean`. Otherwise ops.
 
 ---
 
@@ -157,8 +157,7 @@ From `proposals/parameters.json` (Worker generated copy):
 
 | Key | Current | Notes |
 |---|---|---|
-| `bdi_fee_percent` | **1** | Clean builder path |
-| `platform_fee_percent` | **3** | Public TOS / About / UI. Not 2% — 2% is keyholders |
+| `platform_fee_percent` | **3** | Public TOS / About / UI. 2% is keyholders |
 | `reviewer_reserve_percent` | **2** | Implementer-chosen; freeze at allocate |
 | Keyholder take on clean | **2** (`keyholder_fee_percent`) | From `parameters.json`, not a branch-file constant |
 

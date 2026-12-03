@@ -412,7 +412,7 @@ Any active reviewer: `POST /reviewers/decisions/:id/dissent` → GitHub App PR a
 
 ### Platform fee
 
-- Bounty clean branches use `parameters.json`: `platform_fee_percent` 3, `bdi_fee_percent` 1, `keyholder_fee_percent` 2. Worker never signs escrow spends. On monthly / direct `completed`, response includes a `platform_fee` advisory (`platform_fee_sats`, `fulfiller_sats`, ops address) for keyholder disbursement.
+- Bounty clean branches use `parameters.json`: `platform_fee_percent` 3, `keyholder_fee_percent` 2. Worker never signs escrow spends. On monthly / direct `completed`, response includes a `platform_fee` advisory (`platform_fee_sats`, `fulfiller_sats`, ops address) for keyholder disbursement.
 
 ### Listing challenge
 
@@ -548,7 +548,7 @@ Bounty only. Direct stays on the drip model — no template, no challenge window
 1. Allocate freezes `psbt_kind` (`single` | `milestone`), allocations, and reviewer reserve %. Amend of those fields after allocate → 400.
 2. Structured funding constructs when confirmed donate UTXOs ≥ allocations + reserve + miner fee. Confirm is hook + txid (`verifySettleTx`); writes outpoints.
 3. After structured funding is `confirmed`, Worker constructs `refund`, `timelock` (`nLockTime` = now + `DELIVERY_WINDOW_DAYS`), and `reserve_refund` (when reserve covers fee + dust). `clean` and `disputed` (1% penalty → reviewer escrow) wait for an awarded on-chain payout. Ballot `refund` selects the pool-refund branches and skips per-donor Q17 packages. Cron selects `timelock` when nLockTime is reached and no pay/refund path is already selected.
-4. Clean outputs: builder + 1% BDI + `platform_fee_percent` + 2% KH. Published hash is SHA-256 of raw PSBT bytes.
+4. Clean outputs: builder + `platform_fee_percent` + 2% KH. Published hash is SHA-256 of raw PSBT bytes.
 5. Challenge window selects `clean` or `disputed`. After every work output settles, Worker selects `reserve_refund`. Keyholders hash-gate partials; Worker combines at threshold. Dual-ack or hook records the Sparrow txid against selected outputs.
 
 Reviewer escrow is a second published descriptor (`REVIEWER_ESCROW_DESCRIPTOR` + map) or a stand-in on the primary map / `single-key-test`.

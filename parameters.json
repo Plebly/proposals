@@ -4,7 +4,6 @@
     "submission_fee_sats": 10000,
     "platform_fee_percent": 3,
     "keyholder_fee_percent": 2,
-    "bdi_fee_percent": 1,
     "reviewer_reserve_percent": 2,
     "keyholder_cap_sats": 500000,
     "milestone_threshold_sats": 1000000,
