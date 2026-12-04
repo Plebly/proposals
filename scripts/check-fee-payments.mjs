@@ -11,7 +11,12 @@
  *   BITCOIN_NETWORK — signet | mainnet (affects confirmed requirement)
  *
  * Signet note: all-zero submission_fee_txid is allowed only for the seed/demo
- * allowlist below. New listings need a real 10k payment. Mainnet rejects zeros.
+ * allowlist below while the listing fee is on. New listings need a real 10k
+ * payment in that case. Mainnet rejects zeros while the fee is on.
+ *
+ * LISTING_FEE_ENABLED must be "true" or "1" to require the submission fee.
+ * Unset matches the worker switch, which is off: a placeholder txid is not a
+ * failure. Claim bonds are still checked.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -139,12 +144,21 @@ function paidToFee(tx) {
 
 let failed = 0;
 
+function submissionFeeRequired(env = process.env) {
+  const flag = String(env.LISTING_FEE_ENABLED || "").trim().toLowerCase();
+  return flag === "1" || flag === "true";
+}
+
+const submissionFeeOn = submissionFeeRequired();
+
 for (const file of files) {
   if (!fs.existsSync(file)) continue;
   const { data } = matter(fs.readFileSync(file, "utf8"));
   const status = String(data.status || "");
 
-  if (data.submission_fee_txid) {
+  if (!submissionFeeOn && data.submission_fee_txid) {
+    console.log(`${file}: listing fee is off; submission fee not checked`);
+  } else if (data.submission_fee_txid) {
     const txid = String(data.submission_fee_txid);
     if (!assertFreshTxid(file, txid, "submission_fee_txid")) {
       failed++;
