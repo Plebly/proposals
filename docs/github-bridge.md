@@ -1,15 +1,15 @@
 # Cross-repo GitHub bridge
 
-Install the **Plebly** GitHub App on any repository to turn an issue into a Plebly bounty draft, then complete the fee + listing on [plebly.fund](https://plebly.fund).
+Install the **Plebly** GitHub App on any repository to turn an issue into a Plebly bounty draft, then finish the draft on [plebly.fund](https://plebly.fund).
 
 ## Maintainer flow
 
 1. Install the App on `your-org/your-repo` (and keep it installed on `Plebly/proposals`).
 2. Create labels `plebly` and/or `plebly-proposal` (or comment `/plebly` on an issue).
 3. Label an issue → App opens a **draft** PR under `proposals/unindexed/bridge-…md` and comments a deep-link.
-4. Open the link → pay **10,000 sats** submission fee → finish Deliverable / Verification / Out of scope → submit.
-5. Worker updates the **same draft branch** (no second PR) and marks the PR ready.
-6. After Completeness CI + merge + escrow allocate, the source issue gets escrow address, `/p/{id}`, and an embed snippet.
+4. Open the link → finish Deliverable / Verification / Out of scope → submit. No listing fee is due while that switch is off.
+5. A reviewer posts the draft. Donors pay the builder's Lightning Address. The on-chain address only signs the listing.
+6. The source issue gets the listing page and an embed snippet.
 
 ## Worker / App configuration
 
@@ -49,7 +49,7 @@ Still human: make the App public/optional (or installable), set webhook URL + se
 
 ### App listing copy (optional)
 
-**Description:** Turn a GitHub issue into a Plebly Bitcoin bounty draft. Label `plebly` or comment `/plebly`, pay the submission fee on plebly.fund, then fund the escrow after listing.
+**Description:** Turn a GitHub issue into a Plebly Bitcoin bounty draft. Label `plebly` or comment `/plebly`, finish the draft on plebly.fund, and a reviewer posts it. Donors pay the builder's Lightning Address.
 
 **Homepage URL:** `https://plebly.fund`
 
@@ -69,4 +69,4 @@ Only the issue author or a collaborator with `admin` / `maintain` / `write` may 
 
 ## Fee
 
-While `LISTING_FEE_ENABLED` is off, a submit stores a draft and the worker skips the fee check. While the switch is on, an unpaid draft stays Completeness-red until the fee is paid.
+While the listing fee is off, a draft may use a zero `submission_fee_txid`. Completeness does not require a 10,000 sat payment unless `LISTING_FEE_ENABLED` is `true` or `1`. Donors pay the builder's Lightning Address. The on-chain address only signs the listing.

@@ -46,6 +46,9 @@ jobs:
             npm run validate:all
           fi
       - name: On-chain fee / bond gate
+        # Listing fee stays off unless LISTING_FEE_ENABLED is true or 1.
+        # That matches the worker switch. Claim bonds are still checked.
+        if: github.event_name == 'pull_request'
         env:
           SUBMISSION_FEE_ADDRESS: ${{ vars.SUBMISSION_FEE_ADDRESS }}
           MEMPOOL_API: ${{ vars.MEMPOOL_API }}

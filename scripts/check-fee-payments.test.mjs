@@ -89,7 +89,7 @@ function withSeedFiles(fn) {
 
 describe("signet zero-fee seed allowlist", () => {
   it("accepts the two documented seed listings and rejects any other zero txid", () => {
-    const seeds = withSeedFiles(() => runFee({}, ...SEEDS));
+    const seeds = withSeedFiles(() => runFee({ LISTING_FEE_ENABLED: "true" }, ...SEEDS));
     assert.equal(seeds.code, 0, seeds.out);
     assert.match(seeds.out, /Fee checks passed/);
 
@@ -100,7 +100,7 @@ describe("signet zero-fee seed allowlist", () => {
         outside,
         `---\nid: PLEBLY-NOT-A-SEED\ntitle: "Not a seed"\nstatus: listed\nsubmission_fee_txid: "${ZERO}"\n---\n`,
       );
-      const rejected = runFee({}, outside);
+      const rejected = runFee({ LISTING_FEE_ENABLED: "true" }, outside);
       assert.notEqual(rejected.code, 0, rejected.out);
       assert.match(rejected.out, /zero submission_fee_txid only allowed for seed demos/);
       assert.match(rejected.out, /proposals\/listed\/PLEBLY-SIGNET-DEMO\.md/);
@@ -110,8 +110,26 @@ describe("signet zero-fee seed allowlist", () => {
   });
 
   it("rejects the seed placeholder txid on mainnet", () => {
-    const r = withSeedFiles(() => runFee({ BITCOIN_NETWORK: "mainnet" }, SEEDS[0]));
+    const r = withSeedFiles(() =>
+      runFee({ BITCOIN_NETWORK: "mainnet", LISTING_FEE_ENABLED: "true" }, SEEDS[0]),
+    );
     assert.notEqual(r.code, 0, r.out);
     assert.match(r.out, /zero submission_fee_txid not allowed on mainnet/);
+  });
+
+  it("accepts a non-seed placeholder while the listing fee is off", () => {
+    const dir = mkdtempSync(join(tmpdir(), "plebly-fee-"));
+    try {
+      const file = join(dir, "bridge-draft.md");
+      writeFileSync(
+        file,
+        `---\nstatus: pr_open\nsubmission_fee_txid: "${ZERO}"\n---\n`,
+      );
+      const r = runFee({ LISTING_FEE_ENABLED: "" }, file);
+      assert.equal(r.code, 0, r.out);
+      assert.match(r.out, /listing fee is off/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
