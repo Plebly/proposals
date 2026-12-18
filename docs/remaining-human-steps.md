@@ -42,7 +42,8 @@ Live check:
 curl -sS https://api.plebly.fund/health | jq '{ok,network,escrow_mode,escrow_ready,escrow_descriptor_set,escrow_test_address_set,signet_test_escrow,lightning_enabled,fee_address_mode}'
 # expect today: ok=true, network=signet, escrow_mode=multisig, escrow_ready=true,
 #               escrow_descriptor_set=true, escrow_test_address_set=false,
-#               signet_test_escrow=false, lightning_enabled=false,
+#               signet_test_escrow=false, lightning_enabled=true (creator Lightning
+#               Address gifts; lightning_swap_enabled=false, the OpenNode/Boltz rail),
 #               fee_address_mode=shared until A1b
 # ai_review, x_oauth, mainnet_secrets_present moved to /health?ops=1 (hook secret).
 curl -sS https://api.plebly.fund/reviewers | jq .count
@@ -69,7 +70,7 @@ Listed demos and Worker `TEST_*` already use **your** Sparrow signet receives (s
 4. After any deploy, confirm mode:
    ```bash
    curl -sS https://api.plebly.fund/health | jq .
-   # expect escrow_mode=multisig, escrow_ready=true, lightning_enabled=false,
+   # expect escrow_mode=multisig, escrow_ready=true, lightning_enabled=true (gift rail),
    #        escrow_config_error=null, escrow_descriptor_set=true, escrow_test_address_set=false
    ```
 5. Keep listed demo `escrow_address` fields aligned with Sparrow (already done for smoke + Knots).
@@ -199,7 +200,7 @@ Default signet is **not** a 3-of-5 dress rehearsal. To rehearse multisig **befor
 5. Allocate (per-index addresses), then `outcome: completed` with `decision_id` is allowed by the Worker gate.
 6. Actual cosign / broadcast of the release tx remains a human Sparrow operation.
 
-Lightning still needs `BITCOIN_NETWORK=testnet` (or mainnet); OpenNode is not signet escrow. LN stays off on the default signet deploy.
+Gifts on the default signet deploy go to the builder's Lightning Address in real bitcoin while `SIGNET_ONLY` is off (`/parameters` `lightning_payments_enabled=true`). The OpenNode/Boltz rail still needs `BITCOIN_NETWORK=testnet` (or mainnet) and stays off on signet.
 
 ### OpenNode Lightning (after Worker code is deployed)
 
@@ -307,7 +308,7 @@ Confirm:
 - Do not invent KEYHOLDERS xpubs in git without a real ceremony  
 - Do not seed bootstrap with throwaway ids (seats are permanent)  
 - Do not invent a mainnet fee `bc1…` — paste a real ops wallet address  
-- Do not expect Lightning on the default signet deploy  
+- Do not expect the OpenNode/Boltz Lightning rail on the default signet deploy. Creator Lightning Address gifts are on while `SIGNET_ONLY` is off  
 - Do not set `TEST_ESCROW_ADDRESS` together with descriptor/map (Worker refuses all traffic)  
 - Do not expect `outcome: completed` to succeed while `escrow_mode=single-key-test`  
 - Do not use `force: true` on real money without a written incident note + `force_note` (mainnet also needs `ALLOW_FORCE_OUTCOME=true`)  
