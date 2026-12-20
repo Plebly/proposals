@@ -3,7 +3,9 @@
 Executable ops steps for the pre-mainnet gaps in `docs/system-as-implemented.md` §16.
 Signet keeps working while these stay open; **mainnet allocate / fee CI / reviewer quorum** need the items below.
 
-**Bounty money path (2026-09-13):** current-system writeup is [`bounty-psbt.md`](bounty-psbt.md). Monthly / `direct` is still A2 + `outcome: completed`. Do **not** flip until signet **A2b** (structure → hash-gate → Sparrow broadcast → dual-ack settle) has been run. First mainnet bounty spend is a Worker-built unsigned PSBT that humans broadcast — not the monthly auto-broadcast desk.
+**Current live funding route (`direct-builder`, Lightning-only):** live `/parameters` runs `funding_route: "direct-builder"`, `lightning_payments_enabled: true`, `onchain_payments_enabled: false`, `signet_only: false`, and `listing_fee_enabled: false`. Donors pay the builder's Lightning Address directly in real bitcoin (verified via LUD-21) with no Plebly custody, no escrow address, and no listing fee. The escrow-first checklist below (A0–B) applies only if and when on-chain multisig escrow (`ONCHAIN_PAYMENTS=true`) or the OpenNode/Boltz swap rail (`LIGHTNING_ENABLED=true`) is turned back on.
+
+**Escrow bounty money path (historical / when on-chain escrow is enabled):** current-system writeup is [`bounty-psbt.md`](bounty-psbt.md). Monthly / `direct` is still A2 + `outcome: completed`. Do **not** flip on-chain escrow until signet **A2b** (structure → hash-gate → Sparrow broadcast → dual-ack settle) has been run. First mainnet escrow bounty spend is a Worker-built unsigned PSBT that humans broadcast — not the monthly auto-broadcast desk.
 
 ## A0. Signet bounty rehearsal (flip gate)
 
@@ -94,7 +96,7 @@ Then:
 | Automated refund batching (**direct**) | **Deferred** — `POST /refunds/register` + keyholder batch runbook |
 | Bounty pool refund | **Shipped** — `refund` / `timelock` / `reserve_refund` branches; humans broadcast |
 | Bounty / monthly PSBT signing or bounty broadcast in Worker | **Never** — humans sign and broadcast bounty combines in Sparrow |
-| Lightning on default signet | **Off by design** — auto-on for mainnet/testnet; signet needs `LIGHTNING_ENABLED=true`. Bounty apply is on-chain only on every network. |
+| Lightning on default signet | **Creator Lightning Address gifts are on** while `SIGNET_ONLY` is off (`/parameters` `lightning_payments_enabled=true`, real bitcoin). The OpenNode/Boltz swap rail (`LIGHTNING_ENABLED`, `/health` `lightning_swap_enabled`) stays off on default signet and needs mainnet/testnet. |
 
 ## E. Related secrets (not in the seven-gap list)
 
